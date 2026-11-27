@@ -27,7 +27,7 @@ h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;letter-spacing:-.02em;margin
 h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
 h3{font-size:18px;font-weight:700;margin-bottom:6px}
 p{margin:0 0 10px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 .band{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--line)}
 .lead{font-size:18px;color:var(--muted);max-width:70ch}
 .muted{color:var(--muted)}.small{font-size:14px}
@@ -37,7 +37,7 @@ header.top .wrap{display:flex;justify-content:space-between;align-items:center;g
 @media(max-width:600px){.brand{flex-direction:column;align-items:flex-start;gap:8px}.logo svg{height:34px}.btns{width:100%}.btns .btn{flex:1 1 auto;justify-content:center}}
 .who b{display:block;font-size:17px}.who span{font-size:13px;color:var(--muted)}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
 .btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
 nav.sec{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none;scroll-padding-inline:16px}
