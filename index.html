@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor · Daniel Zec</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jasan, radni prikaz dizajn procesa, kao studija slučaja za intervju.
+   IDEA: stranica se ponaša kao sama aplikacija Tutor: kartice, termini, statusi.
+   PICTURE: pravi hi-fi ekran „Izbor termina“ u prvom ekranu, uz brojku 35% → 50%.
+   COLOUR and TYPE: tokeni iz zadatka (plava #2F6FED, teget #1B2559, žuta, zelena), Inter.
+   LAYOUT: zaglavlje i red sa sekcijama, zatim trake po koracima procesa. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f7fb,#0e1424);--card:light-dark(#ffffff,#161e33);--ink:light-dark(#1B2559,#e8ecf8);
+  --muted:light-dark(#5f6577,#a3abc2);--line:light-dark(#e3e6ee,#283352);--blue:#2F6FED;--blue-t:light-dark(#e6eefd,#1c2b52);
+  --yel:#FFD166;--yel-t:light-dark(#fff3d1,#3a3216);--grn:#2BB673;--grn-t:light-dark(#e3f5eb,#14382a);--red:#E5484D;--red-t:light-dark(#fce6e7,#3d1c20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:112px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+img{max-width:100%;height:auto}
+h1,h2,h3{line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:800;letter-spacing:-.02em;margin-bottom:16px}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.01em;margin-bottom:10px}
+h3{font-size:18px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.band{padding:clamp(36px,5vw,72px) 0;border-top:1px solid var(--line)}
+.lead{font-size:18px;color:var(--muted);max-width:70ch}
+.muted{color:var(--muted)}.small{font-size:14px}
+header.top{background:var(--card);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.brand{display:flex;align-items:center;gap:16px}.logo svg{display:block;height:40px;width:auto;color:light-dark(#171717,#f2f4fa)}
+.who b{display:block;font-size:17px}.who span{font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+nav.sec{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.sec .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px;scrollbar-width:none}
+nav.sec a{flex:none;padding:8px 12px;border-radius:10px;text-decoration:none;color:var(--muted);font-size:14px;font-weight:500}
+nav.sec a:hover,nav.sec a.on{background:var(--blue-t);color:var(--blue)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(32px,5vw,64px)}
+.phone{border-radius:34px;padding:10px;background:linear-gradient(160deg,var(--blue),#1B2559);box-shadow:0 30px 60px -30px rgba(27,37,89,.55)}
+.phone img{display:block;width:100%;border-radius:26px}
+.goal{display:flex;align-items:center;gap:14px;margin:18px 0 8px;flex-wrap:wrap}
+.goal .n{font-size:clamp(40px,6vw,64px);font-weight:800;line-height:1}
+.goal .from{color:var(--muted)}.goal .to{color:var(--blue)}
+.note{background:var(--yel-t);border-radius:14px;padding:12px 16px;font-size:15px;margin-top:16px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.step .num{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;margin-bottom:10px}
+.step.opt{border-style:dashed}.step.opt .num{background:var(--muted)}
+.step h3{font-size:16px}.step p{font-size:14px;color:var(--muted);margin:0 0 8px}.step b{font-size:13px;color:var(--blue)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:100px;background:var(--blue-t);color:var(--blue);white-space:nowrap}
+.tag.y{background:var(--yel-t);color:light-dark(#7a5a00,#ffd166)}.tag.g{background:var(--grn-t);color:light-dark(#17774a,#6fe0a8)}.tag.r{background:var(--red-t);color:var(--red)}
+.ins .k{font-size:30px;font-weight:800;color:var(--blue);line-height:1.1}
+.ins p{font-size:15px}
+.persona .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--blue);margin-bottom:10px}
+.persona q{display:block;font-style:italic;margin:10px 0;color:var(--ink)}
+.persona dl{margin:0;font-size:14px}.persona dt{font-weight:700;margin-top:8px}.persona dd{margin:0;color:var(--muted)}
+.dec h3{font-size:16px}.dec p{font-size:15px;color:var(--muted);margin:0}
+.zones{display:flex;gap:4px;margin:14px 0 6px;border-radius:12px;overflow:hidden}
+.zones div{padding:14px;font-size:14px}.zones b{display:block;font-size:15px}
+.z1{flex:3;background:var(--grn);color:#fff}.z2{flex:2.6;background:var(--yel);color:#1B2559}.z3{flex:2;background:light-dark(#d9d9d9,#3a4466)}
+.price{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:15px}
+.price .v{text-align:right;font-weight:700;white-space:nowrap}.price .hl{color:var(--grn)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}
+.flow .n{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.flow .n small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.flow .n.main{background:var(--blue);border-color:var(--blue);color:#fff}.flow .n.main small{color:#dfe8ff}
+.flow .n.in{background:var(--yel-t);border-color:transparent}
+.flow .a{color:var(--muted);font-size:18px}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.map h4{margin:0 0 6px;font-size:14px;background:var(--ink);color:var(--card);display:inline-block;padding:4px 10px;border-radius:8px}
+.map ul{margin:0;padding-left:16px;font-size:14px;color:var(--muted)}.map li{margin:3px 0}.map li.m{color:var(--blue);font-weight:700}
+.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px}
+.gal figure{flex:none;width:min(260px,72vw);margin:0;scroll-snap-align:start}
+.gal img{width:100%;display:block;border-radius:22px;border:1px solid var(--line);background:#fff}
+.gal figcaption{font-size:14px;margin-top:10px}.gal figcaption b{display:block}
+.galnav{display:flex;gap:8px;justify-content:flex-end}
+.galnav button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw div{width:96px;font-size:12px}.sw i{display:block;height:48px;border-radius:10px;border:1px solid var(--line);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600;background:light-dark(#f2f4f9,#1b2440)}
+td.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+/* interaktivni prototip */
+.pwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,48px);align-items:start;margin-top:18px}
+.pctl{display:flex;flex-direction:column;gap:10px}
+.pctl .row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.hint{font-size:14px;color:var(--muted)}
+.dev{width:375px;max-width:100%;height:760px;border-radius:44px;padding:10px;background:#111827;box-shadow:0 30px 60px -30px rgba(27,37,89,.6)}
+.app{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#F2F2F2;color:#1B2559;font:15px/1.4 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+.app *{box-sizing:border-box}
+.a-sb{display:flex;justify-content:space-between;padding:14px 26px 6px;font-weight:700;font-size:15px;background:#fff;color:#171717}
+.a-hd{display:flex;align-items:center;gap:10px;padding:10px 16px 12px;background:#fff;font-weight:700;font-size:16px}
+.a-hd button{border:0;background:none;color:#1B2559;font-size:22px;line-height:1;width:32px;height:32px;cursor:pointer;margin-left:-6px}
+.a-logo svg{display:block;height:32px;width:auto}
+.a-bd{flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}
+.a-card{background:#fff;border-radius:14px;padding:12px 14px}
+.a-tap{cursor:pointer;border:0;text-align:left;width:100%;font:inherit;color:inherit}
+.a-tap:hover{box-shadow:0 0 0 2px #2F6FED inset}
+.a-row{display:flex;align-items:center;gap:12px}
+.a-av{width:48px;height:48px;border-radius:50%;background:#D9D9D9;flex:none;display:grid;place-items:center;font-weight:700;color:#fff}
+.a-name{font-weight:700;font-size:16px}
+.a-sm{font-size:12.5px;color:#6b7180}
+.a-badge{display:inline-block;background:#FFD166;color:#1B2559;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.a-lbl{font-size:12.5px;color:#6b7180;margin-bottom:6px}
+.a-seg{display:flex;background:#D9D9D9;border-radius:10px;padding:3px;gap:3px}
+.a-seg button{flex:1;border:0;border-radius:8px;padding:9px 6px;font:500 15px Inter,system-ui,sans-serif;background:transparent;color:#808080;cursor:pointer}
+.a-seg button.on{background:#fff;color:#1B2559;font-weight:700}
+.a-days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.a-days button,.a-times button{border:0;background:#fff;border-radius:12px;font:inherit;color:#1B2559;cursor:pointer}
+.a-days button{padding:8px 2px;font-size:12px;font-weight:600}.a-days button span{display:block;font-size:17px;font-weight:400}
+.a-times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.a-times button{padding:10px 0;font-size:15px}
+.a-days button.on,.a-times button.on{background:#2F6FED;color:#fff;font-weight:700}
+.a-times button.off{background:transparent;border:1px dashed #b9bcc4;color:#9a9eaa;text-decoration:line-through;cursor:not-allowed}
+.a-times button.taken.on{background:#fff3d1;color:#7a5a00;border:1px dashed #d9a300;text-decoration:line-through}
+.a-ok{background:#2BB673;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.a-ok b{display:block;font-size:15.5px}.a-ok small{font-size:12.5px}
+.a-gu{background:#FFD166;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.a-in{background:#2F6FED;color:#fff;border-radius:12px;padding:11px 14px;font-size:13px;display:flex;gap:10px;align-items:center}
+.a-wa{background:#FFD166;border-radius:12px;padding:11px 14px;font-size:13px;display:flex;gap:10px;align-items:center;font-weight:600}
+.a-ic{flex:none;width:22px;height:22px}
+.a-note{font-size:12.5px;color:#6b7180;display:flex;gap:8px}
+.a-ft{background:#fff;border-top:1px solid #e3e3e3;padding:12px 16px 16px;text-align:center}
+.a-btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font:500 16px Inter,system-ui,sans-serif;background:#2F6FED;color:#fff;cursor:pointer}
+.a-btn:disabled{background:#b7cdf8;cursor:not-allowed}
+.a-btn.sec{background:#fff;color:#2F6FED;border:1.5px solid #2F6FED}
+.a-cap{font-size:12px;color:#6b7180;margin-top:6px}
+.a-nav{display:flex;background:#fff;border-top:1px solid #e3e3e3;padding:8px 6px 18px}
+.a-nav button{flex:1;border:0;background:none;font:500 11px Inter,system-ui,sans-serif;color:#9a9eaa;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.a-nav button.on{color:#2F6FED}
+.a-nav i{width:22px;height:22px;border-radius:7px;border:2px solid currentColor;display:block}
+.a-pill{display:inline-block;border:1px solid #1B2559;border-radius:100px;padding:4px 11px;font-size:12.5px;margin:0 6px 6px 0}
+.a-pill.on{background:#1B2559;color:#fff}
+.a-li{font-size:13.5px;color:#4b5163;display:flex;gap:8px;margin:4px 0}
+.a-li:before{content:"✓";color:#2BB673;font-weight:700}
+.a-price{display:flex;justify-content:space-between;font-size:14px;margin:3px 0}.a-price b{white-space:nowrap}
+.a-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:100px;padding:2px 8px;background:#2F6FED;color:#fff}
+.a-acts{display:flex;gap:6px;margin-top:10px}.a-acts span{flex:1;text-align:center;font-size:13px;font-weight:600;border-radius:9px;padding:8px 0;background:#e6eefd;color:#2F6FED}.a-acts span.x{background:#fce6e7;color:#E5484D}
+.a-done{display:grid;place-items:center;text-align:center;gap:6px;padding-top:30px}
+.a-chk{width:64px;height:64px;border-radius:50%;background:#2BB673;color:#fff;display:grid;place-items:center;font-size:32px}
+.lock{background:linear-gradient(170deg,#2F6FED,#1B2559);color:#fff}
+.lock .big{font-size:64px;font-weight:300;text-align:center;margin-top:40px;line-height:1}
+.lock .dt{text-align:center;opacity:.85;margin:6px 0 30px}
+.lock .ban{margin:0 12px;background:rgba(255,255,255,.92);color:#171717;border-radius:18px;padding:12px 14px;display:flex;gap:10px;cursor:pointer;border:0;text-align:left;font:inherit}
+.lock .ban:hover{background:#fff}
+.lock .app-i{width:36px;height:36px;flex:none}.lock .app-i svg{width:36px;height:36px;display:block}
+.stars{display:flex;gap:4px}.stars button{border:0;background:none;font-size:26px;color:#d0d3da;cursor:pointer;padding:0}.stars button.on{color:#FFD166}
+.a-link{border:0;background:none;color:#2F6FED;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:6px 0}
+@media(max-width:860px){.pwrap{grid-template-columns:1fr}.dev{margin:0 auto}}
+@media(max-width:400px){.dev{height:700px;padding:6px;border-radius:36px}}
+
+@media(max-width:860px){.hero{grid-template-columns:1fr}.phone{max-width:320px;margin:0 auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:600}.stack td:empty{display:none}.zones{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><span class="logo"><svg viewBox="0 0 340 96" role="img" aria-label="Tutor"><rect width="96" height="96" rx="24" fill="#EEEEEE"/><ellipse cx="48" cy="48" rx="15" ry="28.75" fill="none" stroke="#1B2559" stroke-width="8.5"/><ellipse cx="48" cy="48" rx="28.75" ry="15" fill="none" stroke="#1B2559" stroke-width="8.5"/><text x="119" y="68" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="58" letter-spacing="-1.2" fill="currentColor">Tutor</text></svg></span><div class="who"><span>Inspira Group · 4zida · praktični zadatak za Product Designer</span><b>Daniel Zec</b></div></div>
+  <div class="btns">
+    <a class="btn p" href="https://www.figma.com/proto/lsnwdKiJsYJMd0l098z7WT/Tutor?node-id=1-4&amp;page-id=1%3A4&amp;scaling=scale-down">Prototip: primarni ekran</a>
+    <a class="btn" href="https://www.figma.com/proto/lsnwdKiJsYJMd0l098z7WT/Tutor?page-id=0%3A1&amp;scaling=scale-down">Prototip: tokovi</a>
+    <a class="btn" href="https://www.figma.com/design/lsnwdKiJsYJMd0l098z7WT/Tutor-%E2%80%93-Inspira-zadatak-%E2%80%93-Daniel-Zec">Figma fajl</a>
+  </div>
+</div></header>
+
+<nav class="sec" aria-label="Sekcije"><div class="wrap" id="secnav">
+  <a href="#prototip">Prototip</a><a href="#pristup">Pristup</a><a href="#problem">Problem</a><a href="#nalazi">Nalazi</a><a href="#persone">Persone</a><a href="#odluke">Odluke</a><a href="#tokovi">Tokovi</a><a href="#resenje">Rešenje</a><a href="#sistem">Dizajn sistem</a><a href="#test">Testiranje</a><a href="#merenje">Merenje</a><a href="#ai">Upotreba AI</a><a href="#dalje">Sledeći koraci</a>
+</div></nav>
+
+<main class="wrap">
+<section class="hero">
+  <div>
+    <h1>Kako da drugi čas ostane u aplikaciji</h1>
+    <p class="lead">Tutor je aplikacija za privatne časove. Roditelji i učenici lako nađu nastavnika i zakažu prvi čas, ali drugi čas kod istog nastavnika preko aplikacije zakaže samo trećina. Ostali nastave dogovor porukom, van aplikacije.</p>
+    <div class="goal"><span class="n from">35%</span><span class="n" aria-hidden="true">→</span><span class="n to">50%</span><span class="muted">drugih časova preko aplikacije<br>za 6 meseci</span></div>
+    <p><b>Ukratko:</b> u svako zakazivanje sam dodao <b>redovan termin</b> („Svake nedelje“), jednu ukupnu cenu sa uštedom u dinarima, ponudu istog termina odmah posle prvog časa i jasna pravila otkazivanja. Za nastavnike sam dodao raspored, odsustvo i zaštitu od kasnog otkazivanja, a za nove nastavnike garanciju i uvodnu ponudu.</p>
+    <div class="note"><b>Napomena:</b> istraživanje i test upotrebljivosti su <b>simulirani</b> uz pomoć AI-ja, da bi se pokazao proces od nalaza do odluke. Benchmark konkurencije je urađen na stvarnim izvorima.</div>
+  </div>
+  <div class="phone"><img src="img/hifi-1-redovan.jpg" alt="Hi-fi ekran Izbor termina: izabrano Svake nedelje, utorak u 17:00, ušteda 100 rsd po času, dugme Zakaži redovan termin za 1.600 rsd" width="368" height="796"></div>
+</section>
+
+<section class="band" id="prototip">
+  <h2>Probaj prototip</h2>
+  <p class="lead">Interaktivni hi-fi prototip glavnog toka, napravljen u kodu u njihovim bojama i komponentama. Na „Izboru termina“ cena, ušteda i rok se menjaju dok biraš, što Figma prototip ne može da pokaže.</p>
+  <div class="pwrap">
+    <div class="pctl">
+      <div class="hint"><b>Tok</b></div>
+      <div class="row"><button class="chip" type="button" data-go="f1" aria-pressed="true">F1 · Zakazivanje</button><button class="chip" type="button" data-go="f2" aria-pressed="false">F2 · Posle prvog časa</button></div>
+      <div class="hint" style="margin-top:6px"><b>Pređi odmah na stanje</b></div>
+      <div class="row"><button class="chip" type="button" data-go="marko">Novi nastavnik (Marko)</button><button class="chip" type="button" data-go="taken">Termin zauzet</button><button class="chip" type="button" data-go="reset">Ispočetka</button></div>
+      <div class="card" style="margin-top:8px"><h3>Šta da probaš</h3><ul class="muted small" style="padding-left:18px;margin:0">
+        <li>Pretraga → kartica Ana → „Izaberi termin“.</li>
+        <li>Prebaci „Jednom / Svake nedelje“ i gledaj cenu, uštedu i rok.</li>
+        <li>Promeni dan i vreme; precrtani termini su zauzeti.</li>
+        <li>Plati, pa otvori „Moji časovi“.</li>
+        <li>F2: dodirni obaveštenje i izaberi „Nastavi svake nedelje“.</li></ul></div>
+      <p class="hint">Ekrani osim „Izbora termina“ su u Figmi urađeni kao low-fi; ovde su prikazani u hi-fi da bi tok mogao da se proba.</p>
+    </div>
+    <div class="dev"><div class="app" id="app" aria-live="polite"></div></div>
+  </div>
+</section>
+
+<section class="band" id="pristup">
+  <h2>Pristup</h2>
+  <p class="lead">Radio sam kroz 8 koraka. Svaka odluka je upisana u dnevnik sa vremenom, a svaki korak gradi na prethodnom.</p>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><h3>Otkrivanje</h3><p>Brief, cilj, postojeći ekrani, tokeni i komponente iz Figme.</p><b>Dokumentacija zadatka</b></div>
+    <div class="step"><div class="num">2</div><h3>Istraživanje</h3><p>Izjava problema, 15 pitanja, simulirani podaci, intervjui i anketa, benchmark, sinteza.</p><b>7 tema, 3 persone</b></div>
+    <div class="step"><div class="num">3</div><h3>Zahtevi</h3><p>Registar odluka, korisničke priče po prioritetu, poslovna pravila, spisak ekrana.</p><b>37 pravila</b></div>
+    <div class="step"><div class="num">4</div><h3>Arhitektura</h3><p>Mapa aplikacije za obe uloge, statusi časa, rečnik naziva.</p><b>Mape i statusi</b></div>
+    <div class="step"><div class="num">5</div><h3>Tokovi</h3><p>8 UX principa i 7 tokova sa graničnim slučajevima.</p><b>F1–F7</b></div>
+    <div class="step"><div class="num">6</div><h3>Low-fi i prototip</h3><p>Crno-beli ekrani u stilu njihovih wireframe-ova, povezani u prototip.</p><b>18 ekrana</b></div>
+    <div class="step"><div class="num">7</div><h3>UI i sistem</h3><p>Primarni ekran u 4 stanja i proširenje njihovog dizajn sistema.</p><b>13 komponenti</b></div>
+    <div class="step"><div class="num">8</div><h3>Validacija</h3><p>Plan testa, simulirani rezultati, izmene, metrike i A/B test.</p><b>6 izmena</b></div>
+  </div>
+</section>
+
+<section class="band" id="problem">
+  <h2>Problem: dva uzroka koja deluju zajedno</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><span class="tag">Prilika</span><h3 style="margin-top:10px">Nema redovnog termina</h3><p class="muted">Svaki čas se zakazuje posebno. Van aplikacije dovoljna je jedna poruka i termin je stalan.</p></div>
+    <div class="card"><span class="tag r">Motiv</span><h3 style="margin-top:10px">Zaobilaženje zbog naknade</h3><p class="muted">Učenici posle prvog časa pitaju „možemo li bez aplikacije“. Nastavnicima je naknada najveća zamerka.</p></div>
+  </div>
+  <p class="small muted" style="margin-top:14px"><b>Drugi čas</b> = isti učenik, isti nastavnik, preko aplikacije, održan, u roku od 30 dana od prvog časa. Na ovu definiciju se oslanja i merenje.</p>
+</section>
+
+<section class="band" id="nalazi">
+  <h2>Ključni nalazi <span class="tag y" style="vertical-align:middle">simulirano</span></h2>
+  <p class="lead">Podaci iz aplikacije, 20 intervjua (12 roditelja i učenika, 8 nastavnika) i anketa (459 roditelja i učenika, 118 nastavnika), grupisani u teme.</p>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card ins"><div class="k">58%</div><h3>Dogovor pada na kraju prvog časa</h3><p class="muted">Kontakt van aplikacije počne u roku od 2 h posle prvog časa. Ponuda koja stigne sutradan stiže kasno.</p></div>
+    <div class="card ins"><div class="k">71%</div><h3>Ljudi već imaju redovan termin</h3><p class="muted">Drugi čas je u isti dan i vreme kao prvi. Ključ prihvatanja je sloboda da se otkaže.</p></div>
+    <div class="card ins"><div class="k">44%</div><h3>Novac je glavni, ali ne jedini motiv</h3><p class="muted">Niža cena je prvi razlog, lakše zakazivanje drugi (29%). Ostanak mora biti i isplativiji i lakši.</p></div>
+    <div class="card ins"><div class="k">46%</div><h3>Kod novog nastavnika: poverenje</h3><p class="muted">Garancija je prvi izbor, ispred niže cene (19%).</p></div>
+    <div class="card ins"><div class="k">46%</div><h3>Nastavnicima treba sigurnost</h3><p class="muted">Kasno otkazivanje im je glavni problem van aplikacije. Svi iskusni traže pauzu za odmor.</p></div>
+    <div class="card ins"><div class="k">+20%</div><h3>Benchmark: Preply</h3><p class="muted">Nedeljni časovi od početka povećavaju verovatnoću nastavka posle prvog meseca. Ovo je stvaran podatak, iz Preply centra za pomoć.</p></div>
+  </div>
+  <div class="scroll" style="margin-top:20px"><table class="stack">
+    <thead><tr><th>Tema</th><th>Kako rešava konkurencija (stvarni izvori)</th><th>Šta smo usvojili</th></tr></thead>
+    <tbody>
+      <tr><td>Redovan termin</td><td>Preply: nedeljni časovi, termin rezervisan za učenika</td><td>Redovan termin u svakom zakazivanju, rezervisan termin</td></tr>
+      <tr><td>Potvrda nastavnika</td><td>italki: čas važi tek kad nastavnik prihvati; učenici se žale na čekanje</td><td>Bez potvrde: čas u slobodnom terminu je odmah zakazan</td></tr>
+      <tr><td>Garancija</td><td>Wyzant: povraćaj za prvi sat; Preply: besplatna zamena</td><td>Povraćaj ili zamena, vidljivo pre plaćanja</td></tr>
+      <tr><td>Naknada</td><td>Wyzant: plaća učenik, +9%; Preply: plaća nastavnik</td><td>Jedna ukupna cena; niža naknada uz redovan termin</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="band" id="persone">
+  <h2>Persone</h2>
+  <p class="lead">Tri persone, dopunjene nalazima simuliranog istraživanja. Citati su ilustracija.</p>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card persona"><div class="av">J</div><h3>Jelena, roditelj ili učenik</h3><span class="tag">Glavna</span>
+      <q>Nastavnicu sam našla za pet minuta. Ali da svake nedelje ponovo biram utorak… lakše je da se dogovorimo bez aplikacije.</q>
+      <dl><dt>Cilj</dt><dd>Stalan termin, jasna cena, bez dogovaranja.</dd><dt>Frustracija</dt><dd>Svaki čas iznova; 200 rsd naknade deluje kao porez.</dd><dt>Rešava</dt><dd>Redovan termin, ušteda, „Nastavi sa Anom“.</dd></dl></div>
+    <div class="card persona"><div class="av" style="background:#1B2559">A</div><h3>Ana, iskusna nastavnica</h3><span class="tag">Glavna</span>
+      <q>Tutor mi je doveo dobre učenike. Ali kad roditelj vidi da plaća 200 dinara više zbog aplikacije, šta da mu kažem?</q>
+      <dl><dt>Cilj</dt><dd>Stalni učenici, sigurna zarada, manje poruka.</dd><dt>Frustracija</dt><dd>Kasna otkazivanja, nema razlog da učenike zadrži u aplikaciji.</dd><dt>Rešava</dt><dd>Raspored, odsustvo, plaćeno kasno otkazivanje, pregled zarade.</dd></dl></div>
+    <div class="card persona"><div class="av" style="background:#2BB673">M</div><h3>Marko, novi nastavnik</h3><span class="tag g">Sporedna</span>
+      <q>Imam dobre ocene, ali niko ne želi da bude prvi.</q>
+      <dl><dt>Cilj</dt><dd>Prvi učenici i prve tri ocene.</dd><dt>Frustracija</dt><dd>Roditelji biraju nastavnike sa istorijom.</dd><dt>Rešava</dt><dd>Garancija za prvi čas, uvodna ponuda, oznaka „Novi“.</dd></dl></div>
+  </div>
+</section>
+
+<section class="band" id="odluke">
+  <h2>Ključne odluke</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card dec"><h3>Redovan termin, bez obaveze</h3><p>Isti dan i vreme svake nedelje, u svakom zakazivanju i pre prvog časa. Traje do kraja polugodišta ili dok se ne prekine. Može da se pauzira do 2 nedelje.</p></div>
+    <div class="card dec"><h3>Odmah potvrđeno</h3><p>Nastavnik postavi nedeljni raspored, a čas u slobodnom terminu je zakazan bez čekanja. Zakazuje se najkasnije 24 h unapred.</p></div>
+    <div class="card dec"><h3>Ponuda u trenutku odluke</h3><p>Odmah posle prvog časa: „Nastavi sa Anom“, sa istim danom i vremenom.</p></div>
+    <div class="card dec"><h3>Novi nastavnik</h3><p>Garancija za prvi čas (povraćaj ili zamena, do 24 h posle časa) i uvodna ponuda: 1. čas 50%, 2. čas 75%. Zauzvrat nastavnik dobija oznaku i istaknut prikaz.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Jedna ukupna cena, ušteda u dinarima</h3><p class="small muted">Primer: Ana uzima 1.500 rsd, naknada je 200 rsd. Učenik vidi samo ukupnu cenu.</p>
+      <div class="price"><span>Jednom</span><span class="v">1.700 rsd</span><span>2 ili više časova unapred (naknada −25%)</span><span class="v">1.650 rsd</span><span>Redovan termin (naknada −50%)</span><span class="v hl">1.600 rsd</span></div></div>
+    <div class="card"><h3>Rokovi kao tačno vreme</h3><p class="small muted">U aplikaciji: „Besplatno otkazivanje do ponedeljka u 17:00“, a ne „24 h“.</p>
+      <div class="zones"><div class="z1"><b>Više od 24 h</b>otkaži ili pomeri, besplatno</div><div class="z2"><b>24–12 h</b>samo pomeri; čas ostaje plaćen</div><div class="z3"><b>Manje od 12 h</b>zaključano</div></div>
+      <p class="small muted" style="margin:8px 0 0">Ako nastavnik otkaže, učenik uvek dobija ceo iznos nazad.</p></div>
+  </div>
+</section>
+
+<section class="band" id="tokovi">
+  <h2>Arhitektura i tokovi</h2>
+  <p class="lead">Svi putevi do zakazivanja vode na isti ekran: Izbor termina.</p>
+  <div class="card" style="margin-top:18px">
+    <h3>Glavni tok (F1)</h3>
+    <div class="flow"><span class="n">Pretraga<small>ukupna cena, „Novi“</small></span><span class="a">→</span><span class="n">Profil nastavnika</span><span class="a">→</span><span class="n main">Izbor termina<small>Jednom / Svake nedelje</small></span><span class="a">→</span><span class="n">Potvrda i plaćanje</span><span class="a">→</span><span class="n">Čas zakazan<small>mejl, kalendar</small></span><span class="a">→</span><span class="n">Moji časovi</span></div>
+    <h3 style="margin-top:14px">Drugi ulazi</h3>
+    <div class="flow"><span class="n in">Obaveštenje posle prvog časa</span><span class="a">→</span><span class="n">Nastavi sa Anom</span><span class="a">→</span><span class="n main">Izbor termina</span></div>
+    <div class="flow"><span class="n in">Moji časovi · Prošli</span><span class="a">→</span><span class="n">Zakaži ponovo</span><span class="a">→</span><span class="n main">Izbor termina</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>Učenik ili roditelj</h3><div class="map">
+      <div><h4>Pretraga</h4><ul><li>Lista nastavnika</li><li>Profil nastavnika</li><li class="m">Izbor termina</li><li>Potvrda i plaćanje</li></ul></div>
+      <div><h4>Moji časovi</h4><ul><li>Redovni termini: Pomeri, Pauziraj, Prekini</li><li>Pojedinačni časovi</li><li>Prošli: Oceni, Zakaži ponovo, Garancija</li></ul></div>
+      <div><h4>Profil</h4><ul><li>Pregled časova i plaćanja</li><li>Način plaćanja</li><li>Obaveštenja</li></ul></div>
+    </div></div>
+    <div class="card"><h3>Nastavnik</h3><div class="map">
+      <div><h4>Raspored</h4><ul><li>Ova nedelja</li><li>Slobodni termini</li><li>Odsustvo</li></ul></div>
+      <div><h4>Učenici</h4><ul><li>Redovni</li><li>Pojedinačni</li></ul></div>
+      <div><h4>Profil</h4><ul><li>Cena i predmeti</li><li>Uvodna ponuda</li><li>Pregled („menadžer“)</li></ul></div>
+    </div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Statusi časa</h3>
+    <div class="flow"><span class="tag">Zakazan</span><span class="tag y">Pomeren</span><span class="tag g">Održan</span><span class="tag r">Otkazan</span><span class="tag" style="background:light-dark(#e6e6eb,#2a3352);color:var(--muted)">Pauziran</span></div>
+    <p class="small muted" style="margin:0">Redovan termin: Aktivan → Pauziran (do 2 nedelje) → Aktivan · Prekinut (najkasnije 24 h pre sledećeg časa) · Završen (31. januar ili 15. jun).</p></div>
+</section>
+
+<section class="band" id="resenje">
+  <h2>Rešenje: primarni ekran u 4 stanja</h2>
+  <p class="lead">„Izbor termina“ je ekran na kome se odlučuje o redovnom terminu. Ušteda, rok i cena su vidljivi pre dugmeta.</p>
+  <div class="galnav"><button type="button" data-g="g1" data-d="-1" aria-label="Prethodna slika">←</button><button type="button" data-g="g1" data-d="1" aria-label="Sledeća slika">→</button></div>
+  <div class="gal" id="g1" tabindex="0" aria-label="Hi-fi stanja">
+    <figure><img src="img/hifi-1-redovan.jpg" alt="Stanje 1: redovan termin, 1.600 rsd" loading="lazy" width="368" height="796"><figcaption><b>1 · Redovan termin</b>Podrazumevano. „Nije pretplata“ ispod izbora, ušteda i rok za svaki čas.</figcaption></figure>
+    <figure><img src="img/hifi-2-jednom.jpg" alt="Stanje 2: jednom, 1.700 rsd" loading="lazy" width="368" height="796"><figcaption><b>2 · Jednom</b>Cena 1.700 rsd; kartica podseća koliko bi uštedeo uz redovan termin.</figcaption></figure>
+    <figure><img src="img/hifi-3-novi-nastavnik.jpg" alt="Stanje 3: novi nastavnik sa garancijom i uvodnom ponudom" loading="lazy" width="367" height="927"><figcaption><b>3 · Novi nastavnik</b>Garancija je glavna poruka; uvodna ponuda 900 → 1.350 → 1.900 rsd.</figcaption></figure>
+    <figure><img src="img/hifi-4-zauzet.jpg" alt="Stanje 4: termin zauzet, predlog slobodnih termina" loading="lazy" width="367" height="795"><figcaption><b>4 · Termin zauzet</b>Upozorenje sa najbližim slobodnim terminima; dugme je neaktivno.</figcaption></figure>
+  </div>
+  <h3 style="margin-top:28px">Low-fi tokovi</h3>
+  <p class="muted">U stilu njihovih wireframe-ova, povezani u prototip: zakazivanje, nastavak posle prvog časa, pomeranje i nastavnik.</p>
+  <div class="galnav"><button type="button" data-g="g2" data-d="-1" aria-label="Prethodna slika">←</button><button type="button" data-g="g2" data-d="1" aria-label="Sledeća slika">→</button></div>
+  <div class="gal" id="g2" tabindex="0" aria-label="Low-fi ekrani">
+    <figure><img src="img/lf-pretraga.jpg" alt="Pretraga" loading="lazy" width="368" height="796"><figcaption><b>Pretraga</b>Ukupna cena; novi nastavnik sa garancijom.</figcaption></figure>
+    <figure><img src="img/lf-potvrda.jpg" alt="Potvrda i plaćanje" loading="lazy" width="368" height="796"><figcaption><b>Potvrda i plaćanje</b>„Šta je uključeno u cenu“, bez stavke naknade.</figcaption></figure>
+    <figure><img src="img/lf-zakazan.jpg" alt="Čas zakazan" loading="lazy" width="368" height="796"><figcaption><b>Čas zakazan</b>Potvrda mejlom i „Dodaj u kalendar“.</figcaption></figure>
+    <figure><img src="img/lf-moji-casovi.jpg" alt="Moji časovi" loading="lazy" width="368" height="796"><figcaption><b>Moji časovi</b>Redovan termin na vrhu; „Pomeri sledeći čas“.</figcaption></figure>
+    <figure><img src="img/lf-nastavi-sa-anom.jpg" alt="Nastavi sa Anom" loading="lazy" width="367" height="796"><figcaption><b>Nastavi sa Anom</b>Ponuda istog termina odmah posle prvog časa.</figcaption></figure>
+    <figure><img src="img/lf-prosli-garancija.jpg" alt="Prošli časovi sa garancijom" loading="lazy" width="368" height="796"><figcaption><b>Prošli</b>Garancija dostupna 24 h posle časa (izmena posle testa).</figcaption></figure>
+    <figure><img src="img/lf-pregled-nastavnik.jpg" alt="Pregled za nastavnika" loading="lazy" width="367" height="796"><figcaption><b>Pregled za nastavnika</b>Zarada i „zaštićena zarada“ od kasnih otkazivanja.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="sistem">
+  <h2>Dizajn sistem: njihovi tokeni, proširen gde rešenje traži</h2>
+  <p class="lead">Boje, font Inter i stilovi teksta su iz zadatka. Nove komponente su dodate samo tamo gde ih traži neko pravilo ili tok.</p>
+  <div class="sw" style="margin:18px 0">
+    <div><i style="background:#2F6FED"></i>primary<br><span class="muted">#2F6FED</span></div><div><i style="background:#1B2559"></i>text<br><span class="muted">#1B2559</span></div><div><i style="background:#FFD166"></i>accent<br><span class="muted">#FFD166</span></div><div><i style="background:#2BB673"></i>success<br><span class="muted">#2BB673</span></div><div><i style="background:#E5484D"></i>error<br><span class="muted">#E5484D</span></div><div><i style="background:#F2F2F2"></i>background<br><span class="muted">#F2F2F2</span></div><div><i style="background:#171717"></i>ink<br><span class="muted">#171717</span></div>
+  </div>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Komponenta</th><th>Zašto je dodata</th><th>Pravilo · tok</th></tr></thead>
+    <tbody id="dsrows"></tbody></table></div>
+</section>
+
+<section class="band" id="test">
+  <h2>Testiranje <span class="tag y" style="vertical-align:middle">simulirano</span></h2>
+  <p class="lead">Moderirani test na daljinu sa prototipom: 5 roditelja ili učenika sa jednim održanim časom i 3 nastavnika.</p>
+  <div class="scroll" style="margin-top:16px"><table class="stack">
+    <thead><tr><th>Zadatak</th><th>Uspeh</th><th>Šta se desilo</th></tr></thead>
+    <tbody id="testrows"></tbody></table></div>
+  <p class="small muted" style="margin-top:10px">SUS: 78 (roditelji i učenici), 74 (nastavnici). Cilj je bio 70.</p>
+  <h3 style="margin-top:24px">Nalaz → izmena</h3>
+  <div class="grid g3" id="changes" style="margin-top:10px"></div>
+</section>
+
+<section class="band" id="merenje">
+  <h2>Kako merimo uspeh</h2>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><span class="tag">Glavna metrika</span><h3 style="margin-top:10px">Drugi održan čas u 30 dana</h3><p class="muted">Danas 35%, cilj 50% za 6 meseci.</p></div>
+    <div class="card"><span class="tag g">Rani pokazatelji</span><h3 style="margin-top:10px">Pre glavne metrike</h3><p class="muted">Udeo „Svake nedelje“, koliko „Nastavi sa Anom“ završi zakazivanjem, novi nastavnici do 3 ocene.</p></div>
+    <div class="card"><span class="tag r">Kontrolne</span><h3 style="margin-top:10px">Da ne napravimo štetu</h3><p class="muted">Prvi časovi, otkazivanja, zahtevi za garanciju, prihod po času, aktivni nastavnici.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card"><h3>A/B test 1: redovan termin</h3><p class="muted">Novi tok protiv sadašnjeg. Da bi se primetio rast sa 35% na 40%, treba oko 1.500 učenika po grupi, realno oko 2 meseca.</p></div>
+    <div class="card"><h3>A/B test 2: visina popusta</h3><p class="muted">Popust na naknadu uz redovan termin: 50% protiv 25%. Poredi se prihvatanje sa prihodom po času.</p></div>
+  </div>
+</section>
+
+<section class="band" id="ai">
+  <h2>Upotreba AI-ja</h2>
+  <p class="lead">AI (Claude) je bio saradnik u svakom koraku. Svaki nacrt sam pregledao, dopunio ili odbio pre upisa, a sve odluke su moje.</p>
+  <div class="scroll" style="margin-top:16px"><table class="stack">
+    <thead><tr><th>Gde</th><th>Šta je radio AI</th><th>Šta sam odlučio ili proverio</th></tr></thead>
+    <tbody id="airows"></tbody></table></div>
+</section>
+
+<section class="band" id="dalje">
+  <h2>Otvorena pitanja i sledeći koraci</h2>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>Za biznis</h3><ul class="muted" style="padding-left:18px;margin:0">
+      <li>Način plaćanja redovnog termina (mogućnosti u Srbiji)</li><li>Iznosi popusta, posle A/B testa</li><li>Broj novih učenika mesečno, za trajanje testa</li><li>Proces garancije i zamene nastavnika sa podrškom</li></ul></div>
+    <div class="card"><h3>Sledeći koraci</h3><ul class="muted" style="padding-left:18px;margin:0">
+      <li>Pravi test sa korisnicima, po planu iz koraka 8</li><li>Kratak ponovni test izmena sa 2–3 osobe</li><li>A/B testovi, pa uvođenje za sve korisnike</li><li>Pregled za nastavnika („menadžer“) kao sledeća verzija</li></ul></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="logo" style="opacity:.8"><svg viewBox="0 0 340 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#EEEEEE"/><ellipse cx="48" cy="48" rx="15" ry="28.75" fill="none" stroke="#1B2559" stroke-width="8.5"/><ellipse cx="48" cy="48" rx="28.75" ry="15" fill="none" stroke="#1B2559" stroke-width="8.5"/><text x="119" y="68" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="58" letter-spacing="-1.2" fill="currentColor">Tutor</text></svg></span><span>Daniel Zec · <a href="https://danielzec.com">danielzec.com</a> · Tutor, praktični zadatak za Inspira Group / 4zida, novembar 2026.</span></div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ds=[
+['Frequency (Jednom / Svake nedelje)','Redovan termin se nudi u svakom zakazivanju','PR-05, PR-06 · F1, F2'],
+['Day, TimeSlot · Izabran, Zauzet','Izbor dana i vremena; zauzet termin se vidi odmah','PR-01–PR-03, PR-07 · F1, F3'],
+['TeacherSummary + Badge „Novi“','Oznaka novog nastavnika i uvodne ponude','PR-17, PR-19 · F7'],
+['SavingsCard','Ušteda u dinarima, bez prikaza naknade','PR-11, PR-13, PR-15 · F1'],
+['GuaranteeCard','Garancija vidljiva pre plaćanja','PR-22 · F1, F7'],
+['InfoCard · Info, Upozorenje','Info: uvodna ponuda. Upozorenje: termin je zauzet','PR-18, PR-07 · F1'],
+['DeadlineNote','Rok za otkazivanje kao tačno vreme','PR-23, PR-29 · F1, F3'],
+['RecurringCard','Redovan termin u Mojim časovima: Pomeri · Pauziraj · Prekini','PR-08, PR-09, PR-26 · F3, F5'],
+['Notification','Ponuda posle prvog časa i podsetnici','PR-32–PR-34 · F2, F3'],
+['Status časa','Zakazan, Pomeren, Održan, Otkazan, Pauziran','PR-23–PR-28, PR-31 · F3, F4'],
+['BottomCTA','Glavna akcija sa ukupnom cenom uvek vidljiva','PR-11 · F1'],
+['BottomNav · Učenik, Nastavnik','Jedna aplikacija, meni prema ulozi','arhitektura · F6'],
+['Header','Nazad i naslov ekrana','postojeći obrazac Header/Base']];
+document.getElementById('dsrows').innerHTML=ds.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('');
+const tr=[
+['Zakaži redovan termin','4/5',1,'3 od 5 sami izabrali „Svake nedelje“. Jedan roditelj: „Je l’ ovo pretplata?“'],
+['Cena po času','5/5',1,'Svi rekli 1.600 rsd.'],
+['Ušteda mesečno','3/5',0,'Nejasno da li mesec ima 4 ili 5 časova.'],
+['Rok za besplatno otkazivanje','4/5',1,'Jedan je mislio da rok važi samo za prvi čas.'],
+['Posle prvog časa','5/5',1,'4 izabrala „Nastavi svake nedelje“.'],
+['Ne možeš u utorak','4/5',1,'Dvoje prvo tražilo „Otkaži“; jedan pokušao sa kartice.'],
+['Garancija posle časa','2/5',0,'Tražili je u „Moji časovi → Prošli“.'],
+['Nastavnik: slobodni termini','3/3',1,'„Kopiraj na celu nedelju“ se svima dopalo.'],
+['Nastavnik: odsustvo','2/3',0,'Želi da vidi koje časove pogađa.']];
+document.getElementById('testrows').innerHTML=tr.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="tag ${r[2]?'g':'r'}">${esc(r[1])}</span></td><td class="muted">${esc(r[3])}</td></tr>`).join('');
+const ch=[
+['„Je l’ ovo pretplata?“','Ispod izbora: „Nije pretplata: pauziraj ili prekini kad hoćeš, bez troška“'],
+['Ušteda mesečno nejasna','„Štediš 100 rsd po času · oko 400 rsd mesečno (4 časa)“'],
+['Rok samo za prvi čas?','„… Za svaki sledeći čas do 24 h pre.“'],
+['Pomeranje sa kartice','„Pomeri sledeći čas“ direktno na kartici redovnog termina'],
+['Garancija posle časa se ne nalazi','Garancija i u „Moji časovi → Prošli“, prva 24 h'],
+['Koje časove pogađa odsustvo','Spisak pogođenih časova pre čuvanja']];
+document.getElementById('changes').innerHTML=ch.map(c=>`<div class="card"><span class="tag y">Nalaz</span><p style="margin:8px 0 10px"><b>${esc(c[0])}</b></p><span class="tag g">Izmena</span><p class="muted" style="margin:8px 0 0">${esc(c[1])}</p></div>`).join('');
+const ai=[
+['Čitanje zadatka i benchmark','Izvukao ekrane, tokene i komponente iz Figme; pretražio pravila Preply, italki, Wyzant, Superprof','Usvojio 4 dopune pravila'],
+['Problem i istraživanje','Nacrti pitanja i plana; simulirani podaci, intervjui i anketa, jasno označeni','Definicija drugog časa, dva glavna problema, odluke posle sinteze'],
+['Cena, naknada, rokovi','Analiza rizika, računica prihoda, poređenje sa konkurencijom','Sve odluke o ceni, popustima i rokovima'],
+['Zahtevi, arhitektura, tokovi','Korisničke priče, 37 pravila, mape, statusi, 7 tokova','Potvrda svake stavke; izbor primarnog ekrana'],
+['Figma','Napisao lokalni Figma dodatak koji gradi komponente, ekrane, dijagrame i veze u prototipu','Pokretanje, pregled i izmene; zadržan njihov dizajn sistem'],
+['Testiranje i merenje','Plan, simulirani rezultati, predlog izmena, plan A/B testa','Potvrda svake tačke']];
+document.getElementById('airows').innerHTML=ai.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="muted">${esc(r[2])}</td></tr>`).join('');
+for(const b of document.querySelectorAll('.galnav button')){b.addEventListener('click',()=>{const g=document.getElementById(b.dataset.g);const f=g.querySelector('figure');g.scrollBy({left:(f.offsetWidth+18)*+b.dataset.d,behavior:'smooth'})})}
+for(const g of document.querySelectorAll('.gal')){g.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const f=g.querySelector('figure');g.scrollBy({left:(f.offsetWidth+18)*(e.key==='ArrowRight'?1:-1),behavior:'smooth'})}})}
+const links=[...document.querySelectorAll('#secnav a')];
+const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}},{rootMargin:'-40% 0px -55% 0px'});
+for(const a of links){const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)}
+}
+</script>
+<script>
+{
+const app=document.getElementById('app');
+const MARK='<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#EEEEEE"/><ellipse cx="48" cy="48" rx="15" ry="28.75" fill="none" stroke="#1B2559" stroke-width="8.5"/><ellipse cx="48" cy="48" rx="28.75" ry="15" fill="none" stroke="#1B2559" stroke-width="8.5"/></svg>';
+const LOGO='<svg viewBox="0 0 340 96" role="img" aria-label="Tutor"><rect width="96" height="96" rx="24" fill="#EEEEEE"/><ellipse cx="48" cy="48" rx="15" ry="28.75" fill="none" stroke="#1B2559" stroke-width="8.5"/><ellipse cx="48" cy="48" rx="28.75" ry="15" fill="none" stroke="#1B2559" stroke-width="8.5"/><text x="119" y="68" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="58" letter-spacing="-1.2" fill="#171717">Tutor</text></svg>';
+const IC={chk:'<svg class="a-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+shield:'<svg class="a-ic" viewBox="0 0 24 24" fill="none" stroke="#1B2559" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+info:'<svg class="a-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+clock:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7180" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'};
+const T={ana:{name:'Ana M.',init:'A',col:'#1B2559',rating:'★ 4.9 · 210 časova',meta:'Matematika, fizika · uživo, online',base:1500,isNew:false,gen:'Anom',ob:'obaveštena'},
+marko:{name:'Marko A.',init:'M',col:'#2BB673',rating:'★ 5.0 · 10 časova',meta:'Matematika, fizika · online',base:1800,isNew:true,gen:'Markom',ob:'obavešten'}};
+const D=[['Pon','30','30.11.','ponedeljka','Ponedeljak','ned 29.11.'],['Uto','1','1.12.','utorka','Utorak','pon 30.11.'],['Sre','2','2.12.','srede','Sreda','uto 1.12.'],['Čet','3','3.12.','četvrtka','Četvrtak','sre 2.12.'],['Pet','4','4.12.','petka','Petak','čet 3.12.']];
+const TM=['13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+const OFF={0:[0,6],1:[0,6],2:[0,3],3:[6,7],4:[5,6,7]};
+const rsd=n=>n.toLocaleString('de-DE')+' rsd';
+const S={scr:'pretraga',t:'ana',w:true,day:1,time:4,taken:false,stars:5,booked:null,cal:false,hist:[]};
+const go=(s,push=true)=>{if(push&&S.scr!==s)S.hist.push(S.scr);S.scr=s;render();app.querySelector('.a-bd')?.scrollTo(0,0)};
+const pr=()=>{const t=T[S.t];return {once:t.base+200,week:t.base+100,first:t.isNew?t.base*.5:(S.w?t.base+100:t.base+200),second:t.base*.75}};
+const takenSel=()=>S.taken&&S.day===1&&S.time===4;
+const hd=(title,back=true)=>`<div class="a-hd">${back?'<button type="button" data-a="back" aria-label="Nazad">‹</button>':''}<span>${title}</span></div>`;
+const sb=(light)=>`<div class="a-sb" ${light?'style="background:transparent;color:#fff"':''}><span>9:41</span><span>●●● ▮</span></div>`;
+const nav=(on)=>`<div class="a-nav"><button type="button" data-a="nav-pretraga" class="${on==='p'?'on':''}"><i></i>Pretraga</button><button type="button" data-a="nav-moji" class="${on==='m'?'on':''}"><i></i>Moji časovi</button><button type="button"><i></i>Poruke</button><button type="button"><i></i>Profil</button></div>`;
+const summary=t=>`<div class="a-card a-row"><div class="a-av" style="background:${t.col}">${t.init}</div><div><div class="a-name">${t.name}${t.isNew?'<span class="a-badge">Novi</span>':''}</div><div class="a-sm">${t.rating}</div><div class="a-sm">${t.meta}</div></div></div>`;
+const guar=()=>`<div class="a-gu">${IC.shield}<div><b>Garancija za prvi čas</b><div style="font-size:12.5px">Niste zadovoljni? Vraćamo novac ili menjamo nastavnika.</div></div></div>`;
+const when=()=>{const d=D[S.day],t=TM[S.time];return S.w?`Svakog ${d[3]} u ${t}`:`${d[4]} ${d[2]} u ${t}`};
+const V={
+pretraga(){return `${sb()}<div class="a-hd"><span class="a-logo">${LOGO}</span></div><div class="a-bd">
+ <div class="a-card" style="font-weight:600">🔍&nbsp; Matematika</div>
+ <div><span class="a-pill on">Uživo</span><span class="a-pill">Online</span><span class="a-pill">Osnovna škola</span><span class="a-pill">Srednja</span></div>
+ <div class="a-sm">3 nastavnika</div>
+ <button type="button" class="a-card a-tap" data-a="prof-ana"><div class="a-row"><div class="a-av" style="background:#1B2559">A</div><div style="flex:1"><div class="a-name">Ana M.</div><div class="a-sm">★ 4.9 · 210 časova · uživo, online</div></div><b style="white-space:nowrap">1.700 rsd</b></div></button>
+ <button type="button" class="a-card a-tap" data-a="prof-marko"><div class="a-row"><div class="a-av" style="background:#2BB673">M</div><div style="flex:1"><div class="a-name">Marko A.<span class="a-badge">Novi</span></div><div class="a-sm">★ 5.0 · 10 časova · Garancija za prvi čas</div></div><b style="white-space:nowrap">2.000 rsd</b></div></button>
+ <div class="a-card a-row" style="opacity:.7"><div class="a-av">P</div><div style="flex:1"><div class="a-name">Petar K.</div><div class="a-sm">★ 4.1 · 45 časova · uživo</div></div><b>1.700 rsd</b></div>
+ </div>${nav('p')}`},
+profil(){const t=T[S.t],p=pr();return `${sb()}${hd('Profil nastavnika')}<div class="a-bd">${summary(t)}${t.isNew?guar():''}
+ <div><div class="a-name" style="font-size:15px;margin-bottom:4px">O nastavniku</div><div class="a-sm" style="font-size:13.5px">Profesorka matematike sa 8 godina iskustva. Priprema za prijemni i kontrolne, časovi uživo i online.</div></div>
+ <div><div class="a-name" style="font-size:15px;margin-bottom:6px">Utisci (${t.isNew?3:64})</div><div class="a-card"><div style="color:#FFD166">★★★★★</div><div class="a-sm" style="font-size:13.5px">Luka je posle mesec dana popravio ocenu.</div></div></div>
+ </div><div class="a-ft"><button type="button" class="a-btn" data-a="izbor">Izaberi termin</button><div class="a-cap">${t.isNew?'Prvi čas 900 rsd uz uvodnu ponudu':rsd(p.once)+' po času · '+rsd(p.week)+' uz redovan termin'}</div></div>`},
+izbor(){const t=T[S.t],p=pr(),tk=takenSel(),d=D[S.day];
+ const days=D.map((x,i)=>`<button type="button" data-a="day-${i}" class="${i===S.day?'on':''}">${x[0]}<span>${x[1]}</span></button>`).join('');
+ const times=TM.map((x,i)=>{const off=(OFF[S.day]||[]).includes(i);const tkn=S.taken&&S.day===1&&i===4;let c=off?'off':'';if(tkn)c=i===S.time?'taken on':'off';else if(i===S.time&&!off)c='on';return `<button type="button" data-a="time-${i}" class="${c}" ${off||(tkn&&i!==S.time)?'aria-disabled="true"':''}>${x}</button>`}).join('');
+ let sav;
+ if(tk)sav=`<div class="a-wa">${IC.info}<span>${d[4]} u 17:00 je upravo zauzet. Najbliži slobodni: 16:00 i 18:00, ili sreda u 17:00.</span></div>`;
+ else if(t.isNew)sav=`<div class="a-ok">${IC.chk}<div><b>Od 3. časa štediš 100 rsd po času</b><small>${S.w?'1.900 umesto 2.000 rsd uz redovan termin':'Izaberi „Svake nedelje“ i od 3. časa plaćaš 1.900 rsd'}</small></div></div>`;
+ else sav=S.w?`<div class="a-ok">${IC.chk}<div><b>Štediš 100 rsd po času</b><small>Oko 400 rsd mesečno (4 časa) uz redovan termin</small></div></div>`:`<div class="a-ok">${IC.chk}<div><b>Uz redovan termin štediš 100 rsd po času</b><small>Izaberi „Svake nedelje“ i plaćaš ${rsd(p.week)}</small></div></div>`;
+ const dl=tk?'':`<div class="a-note">${IC.clock}<span>Besplatno otkazivanje do ${d[5]} u ${TM[S.time]}.${S.w?' Za svaki sledeći čas do 24 h pre.':''}</span></div>`;
+ const label=tk?'Izaberi slobodan termin':(S.w?'Zakaži redovan termin':'Zakaži čas')+' · '+rsd(p.first);
+ const cap=tk?'Termin je u međuvremenu zauzet':t.isNew?`Prvi čas ${rsd(t.base*.5)} · drugi ${rsd(t.base*.75)} · zatim ${rsd(S.w?p.week:p.once)}`:S.w?`Svakog ${d[3]} u ${TM[S.time]} · prvi čas ${d[2]}`:`${d[4]} ${d[2]} u ${TM[S.time]} · 60 min`;
+ return `${sb()}${hd('Izaberi termin')}<div class="a-bd">${summary(t)}${t.isNew?guar()+`<div class="a-in">${IC.info}<span>Uvodna ponuda: 1. čas 900 rsd · 2. čas 1.350 rsd · zatim 1.900 rsd po času uz redovan termin</span></div>`:''}
+ <div><div class="a-lbl">Koliko često?</div><div class="a-seg"><button type="button" data-a="once" class="${S.w?'':'on'}">Jednom</button><button type="button" data-a="week" class="${S.w?'on':''}">Svake nedelje</button></div>${S.w?'<div class="a-sm" style="margin-top:6px">Nije pretplata: pauziraj ili prekini kad hoćeš, bez troška. Traje do kraja polugodišta (31. januar).</div>':''}</div>
+ <div><div class="a-lbl">${S.w?'Dan u nedelji':'Dan'}</div><div class="a-days">${days}</div></div>
+ <div><div class="a-lbl">Vreme · 60 min</div><div class="a-times">${times}</div></div>${sav}${dl}
+ </div><div class="a-ft"><button type="button" class="a-btn" data-a="potvrda" ${tk?'disabled':''}>${label}</button><div class="a-cap">${cap}</div></div>`},
+potvrda(){const t=T[S.t],p=pr(),d=D[S.day];return `${sb()}${hd('Potvrda i plaćanje')}<div class="a-bd">
+ <div class="a-card"><div class="a-name" style="font-size:15px">Matematika · ${t.name}</div><div class="a-sm">${when()}${S.w?' · od '+d[2]:''} · 60 min</div></div>
+ <div><div class="a-name" style="font-size:15px;margin-bottom:4px">Šta je uključeno u cenu</div>${S.w?'<div class="a-li">Termin rezervisan svake nedelje</div>':''}<div class="a-li">Pomeranje bez troška do 24 h pre časa</div><div class="a-li">Podsetnici i pregled plaćanja</div><div class="a-li">Sigurno plaćanje karticom</div></div>
+ <div class="a-card">${t.isNew?`<div class="a-price"><span>1. čas (uvodna ponuda)</span><b>${rsd(t.base*.5)}</b></div><div class="a-price"><span>2. čas</span><b>${rsd(t.base*.75)}</b></div><div class="a-price"><span>Zatim po času</span><b>${rsd(S.w?p.week:p.once)}</b></div>`:`<div class="a-price"><span>Cena po času</span><b>${rsd(S.w?p.week:p.once)}</b></div>${S.w?'<div class="a-price" style="color:#2BB673"><span>Štediš po času</span><b>100 rsd</b></div>':''}`}</div>
+ ${t.isNew?guar():''}<div class="a-card a-row" style="justify-content:space-between"><span>Kartica •••• 1234</span><span style="color:#2F6FED;font-weight:600">Promeni</span></div>
+ </div><div class="a-ft"><button type="button" class="a-btn" data-a="pay">Plati · ${rsd(p.first)}</button><div class="a-cap">Naplata pre svakog časa</div></div>`},
+zakazan(){const b=S.booked,t=T[b.t];return `${sb()}<div class="a-bd"><div class="a-done"><div class="a-chk">✓</div><div class="a-name" style="font-size:20px">${b.w?'Redovan termin je zakazan':'Čas je zakazan'}</div><div>${b.when} sa ${t.gen}</div><div class="a-sm">Potvrda je poslata mejlom · ${t.name} je ${t.ob}</div></div>
+ <button type="button" class="a-btn sec" data-a="cal">${S.cal?'Dodato u kalendar ✓':'Dodaj u kalendar'}</button><button type="button" class="a-btn" data-a="nav-moji">Moji časovi</button></div>`},
+moji(){const b=S.booked;let c='';if(b){const t=T[b.t];c=b.w?`<div class="a-card"><div class="a-row" style="justify-content:space-between"><div class="a-name">↻ ${b.when}</div><span class="a-tag">Zakazan</span></div><div class="a-sm">${t.name} · Matematika · do 31. januara</div><div class="a-sm" style="color:#1B2559;margin-top:6px">Sledeći čas: ${D[b.day][4].toLowerCase()} ${D[b.day][2]} u ${TM[b.time]}</div><div class="a-acts"><span>Pomeri</span><span>Pauziraj</span><span class="x">Prekini</span></div></div>`:`<div class="a-card"><div class="a-row" style="justify-content:space-between"><div class="a-name">${b.when}</div><span class="a-tag">Zakazan</span></div><div class="a-sm">${t.name} · Matematika</div><div class="a-acts"><span>Pomeri</span><span class="x">Otkaži</span></div></div>`}
+ else c='<div class="a-card a-sm">Još nemaš zakazane časove.</div>';
+ return `${sb()}<div class="a-hd"><span>Moji časovi</span></div><div class="a-bd"><div class="a-seg"><button type="button" class="on">Predstojeći</button><button type="button">Prošli</button></div>${c}<div class="a-card"><div class="a-name">Četvrtak 3.12. u 18:00</div><div class="a-sm">Petar K. · Fizika</div></div></div>${nav('m')}`},
+notif(){return `${sb(true)}<div class="a-bd" style="padding:0"><div class="big">18:01</div><div class="dt">Utorak, 1. decembar</div><button type="button" class="ban" data-a="nastavi"><div class="app-i">${MARK}</div><div><div style="font-size:12px;opacity:.6">Tutor · sada</div><b>Kako je prošao čas sa Anom?</b><div style="font-size:13.5px">Zadrži isti termin svakog utorka i štedi oko 400 rsd mesečno.</div></div></button><p style="text-align:center;font-size:12px;opacity:.7;margin-top:18px">Dodirni obaveštenje</p></div>`},
+nastavi(){const st=[1,2,3,4,5].map(i=>`<button type="button" data-a="star-${i}" class="${i<=S.stars?'on':''}" aria-label="${i} zvezdica">★</button>`).join('');
+ return `${sb()}${hd('Čas je završen')}<div class="a-bd"><div class="a-name">Kako je bilo sa Anom?</div><div class="stars">${st}</div>
+ <div class="a-card"><div class="a-name" style="font-size:15px">Zadrži isti termin</div><div class="a-sm">Svakog utorka u 17:00 sa Anom</div><div class="a-sm">Štediš oko 400 rsd mesečno · prekini kad hoćeš</div></div>
+ <button type="button" class="a-btn" data-a="cont-w">Nastavi svake nedelje · 1.600 rsd</button><button type="button" class="a-btn sec" data-a="cont-o">Samo sledeći čas · 1.700 rsd</button><button type="button" class="a-link" data-a="cont-x">Izaberi drugi termin →</button></div>`}
+};
+function render(){app.className='app'+(S.scr==='notif'?' lock':'');app.innerHTML=V[S.scr]();
+ for(const b of document.querySelectorAll('[data-go="f1"],[data-go="f2"]'))b.setAttribute('aria-pressed',String((b.dataset.go==='f2')===(['notif','nastavi'].includes(S.scr))))}
+app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;
+ if(a==='back'){S.scr=S.hist.pop()||'pretraga';render();return}
+ if(a.startsWith('prof-')){S.t=a.slice(5);go('profil');return}
+ if(a==='izbor'){go('izbor');return}
+ if(a==='once'||a==='week'){S.w=a==='week';render();return}
+ if(a.startsWith('day-')){S.day=+a.slice(4);if((OFF[S.day]||[]).includes(S.time))S.time=TM.findIndex((_,i)=>!(OFF[S.day]||[]).includes(i));render();return}
+ if(a.startsWith('time-')){const i=+a.slice(5);if((OFF[S.day]||[]).includes(i))return;if(S.taken&&S.day===1&&i===4&&S.time!==4)return;S.time=i;render();return}
+ if(a==='potvrda'){if(!takenSel())go('potvrda');return}
+ if(a==='pay'){S.booked={t:S.t,w:S.w,day:S.day,time:S.time,when:when()};S.cal=false;S.hist=[];go('zakazan',false);return}
+ if(a==='cal'){S.cal=true;render();return}
+ if(a==='nav-moji'){go('moji');return}
+ if(a==='nav-pretraga'){S.hist=[];go('pretraga',false);return}
+ if(a==='nastavi'){go('nastavi');return}
+ if(a.startsWith('star-')){S.stars=+a.slice(5);render();return}
+ if(a.startsWith('cont-')){S.t='ana';S.taken=false;S.day=1;S.time=4;S.w=a!=='cont-o';go('izbor');return}
+});
+document.querySelector('.pctl').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;S.hist=[];
+ if(g==='f1'||g==='reset'){Object.assign(S,{t:'ana',w:true,day:1,time:4,taken:false,booked:null,stars:5});S.scr='pretraga'}
+ if(g==='f2'){Object.assign(S,{t:'ana',w:true,day:1,time:4,taken:false});S.scr='notif'}
+ if(g==='marko'){Object.assign(S,{t:'marko',w:true,day:1,time:4,taken:false});S.hist=['pretraga','profil'];S.scr='izbor'}
+ if(g==='taken'){Object.assign(S,{t:'ana',w:true,day:1,time:4,taken:true});S.hist=['pretraga','profil'];S.scr='izbor'}
+ render()});
+render();
+}
+
+</script>
+</body>
+</html>
